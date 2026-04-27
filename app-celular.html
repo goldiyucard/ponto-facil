@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ponto">
+<title>PontoFácil</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   VARIÁVEIS & RESET
+═══════════════════════════════════════ */
+:root {
+  --bg:      #0f172a;
+  --s1:      #1e293b;
+  --s2:      #263347;
+  --s3:      #2d3d54;
+  --green:   #10b981;
+  --blue:    #3b82f6;
+  --yellow:  #f59e0b;
+  --red:     #f87171;
+  --txt:     #f1f5f9;
+  --muted:   #64748b;
+  --border:  rgba(255,255,255,0.06);
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; }
+html, body { height:100%; overflow:hidden; background:var(--bg); color:var(--txt); font-family:'DM Sans', sans-serif; }
+#app { height:100dvh; display:flex; flex-direction:column; overflow:hidden; }
+
+/* ═══════════════════════════════════════
+   HEADER — relógio minimalista
+═══════════════════════════════════════ */
+.hdr {
+  padding: 40px 18px 8px;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  flex-shrink: 0;
+}
+.logo {
+  font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 800;
+  letter-spacing: -.3px; color: var(--txt);
+}
+.logo span { color: var(--green); }
+.hdr-right { text-align: right; }
+.hdr-clock {
+  font-family: 'Syne', sans-serif; font-size: 24px;
+  font-weight: 800; letter-spacing: -1px; line-height: 1;
+}
+.hdr-date { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+/* ═══════════════════════════════════════
+   BUSCA — igual ao wireframe
+═══════════════════════════════════════ */
+.search-row {
+  padding: 10px 14px 8px;
+  flex-shrink: 0;
+}
+.search-box {
+  background: var(--s1);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 14px;
+}
+.search-box input {
+  flex: 1; background: transparent; border: none; outline: none;
+  color: var(--txt); font-size: 15px; font-family: 'DM Sans', sans-serif;
+  padding: 13px 0;
+}
+.search-box input::placeholder { color: var(--muted); }
+.search-icon { color: var(--muted); font-size: 15px; flex-shrink: 0; }
+
+/* ═══════════════════════════════════════
+   GRADE — 2 colunas, cards quadrados
+   Fiel ao wireframe enviado
+═══════════════════════════════════════ */
+.grid-scroll { flex: 1; overflow-y: auto; padding: 4px 14px 20px; }
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* Card — proporção ~1:1, bem grandes */
+.emp-card {
+  background: var(--s1);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  aspect-ratio: 1 / 1;            /* quadrado exato */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: transform .1s, background .1s;
+  padding: 12px;
+}
+.emp-card:active { transform: scale(.95); background: var(--s2); }
+
+/* Card já completou todos os pontos do dia */
+.emp-card.done {
+  border-color: rgba(16,185,129,.3);
+  background: rgba(16,185,129,.05);
+  pointer-events: none;
+  opacity: .65;
+}
+.done-check {
+  position: absolute; top: 8px; right: 10px;
+  font-size: 13px; color: var(--green); font-weight: 700;
+}
+
+/* Avatar circular */
+.av {
+  width: 52px; height: 52px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800;
+  flex-shrink: 0; overflow: hidden;
+}
+.av img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
+/* Nome — destaque igual ao wireframe */
+.emp-name {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 600;
+  text-align: center; line-height: 1.25;
+  color: var(--txt);
+}
+.emp-dept { font-size: 10.5px; color: var(--muted); text-align: center; }
+
+/* Tag de próximo ponto */
+.next-tag {
+  font-size: 10px; font-weight: 700;
+  padding: 3px 9px; border-radius: 20px;
+  letter-spacing: .2px;
+}
+.nt-e { background: rgba(16,185,129,.14);  color: var(--green); }
+.nt-l { background: rgba(245,158,11,.14);  color: var(--yellow); }
+.nt-b { background: rgba(59,130,246,.14);  color: var(--blue); }
+.nt-x { background: rgba(248,113,113,.14); color: var(--red); }
+.nt-d { background: rgba(255,255,255,.06); color: var(--muted); }
+
+/* Cores dos avatars */
+.av-0{background:rgba(59,130,246,.2);color:#93c5fd}
+.av-1{background:rgba(167,139,250,.2);color:#c4b5fd}
+.av-2{background:rgba(52,211,153,.2);color:#6ee7b7}
+.av-3{background:rgba(249,115,22,.2);color:#fdba74}
+.av-4{background:rgba(236,72,153,.2);color:#f9a8d4}
+.av-5{background:rgba(6,182,212,.2);color:#67e8f9}
+.av-6{background:rgba(132,204,22,.2);color:#bef264}
+.av-7{background:rgba(245,158,11,.2);color:#fcd34d}
+.av-8{background:rgba(232,121,249,.2);color:#f0abfc}
+.av-9{background:rgba(34,211,238,.2);color:#67e8f9}
+
+/* ═══════════════════════════════════════
+   TELA DE CÂMERA — fullscreen
+═══════════════════════════════════════ */
+#cam-screen {
+  position: fixed; inset: 0; z-index: 100;
+  background: #000;
+  display: none; flex-direction: column;
+}
+#cam-screen.open { display: flex; }
+
+.cam-body { flex: 1; position: relative; overflow: hidden; }
+#cam-video {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1); /* espelha câmera frontal */
+  display: block;
+}
+
+/* Oval guia facial */
+.face-guide {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+}
+.face-oval {
+  width: 190px; height: 250px;
+  border-radius: 50%;
+  border: 2.5px solid var(--green);
+  box-shadow: 0 0 0 9999px rgba(0,0,0,.5),
+              0 0 30px rgba(16,185,129,.25);
+  position: relative; overflow: hidden;
+}
+.scan-line {
+  position: absolute; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(16,185,129,.95), transparent);
+  animation: scan 2s linear infinite;
+}
+@keyframes scan { 0%{top:5%} 100%{top:95%} }
+
+/* Barra de quem está batendo */
+.cam-who {
+  position: absolute; top: 0; left: 0; right: 0;
+  padding: 50px 18px 16px;
+  background: linear-gradient(180deg, rgba(0,0,0,.82) 0%, transparent 100%);
+  display: flex; align-items: center; gap: 12px;
+}
+.cam-av {
+  width: 42px; height: 42px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 800;
+  border: 2px solid rgba(255,255,255,.2); flex-shrink: 0; overflow: hidden;
+}
+.cam-av img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
+.cam-info .cam-name { font-size: 16px; font-weight: 600; color: #fff; }
+.cam-info .cam-type { font-size: 12px; color: rgba(255,255,255,.55); margin-top: 2px; }
+
+/* Controles câmera */
+.cam-controls {
+  padding: 18px 36px 42px;
+  background: linear-gradient(0deg, rgba(0,0,0,.88) 0%, transparent 100%);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.btn-round {
+  width: 48px; height: 48px; border-radius: 50%;
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.18);
+  color: #fff; font-size: 20px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform .1s;
+}
+.btn-round:active { transform: scale(.88); }
+.btn-shutter {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: #fff;
+  border: 4px solid rgba(255,255,255,.35);
+  box-shadow: 0 0 0 8px rgba(255,255,255,.1);
+  cursor: pointer; position: relative;
+  transition: transform .1s;
+}
+.btn-shutter::after {
+  content: ''; position: absolute; inset: 10px;
+  border-radius: 50%; background: rgba(0,0,0,.1);
+}
+.btn-shutter:active { transform: scale(.88); }
+
+/* ═══════════════════════════════════════
+   TELA DE CONFIRMAÇÃO DE FOTO
+═══════════════════════════════════════ */
+#confirm-screen {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,.95); backdrop-filter: blur(10px);
+  display: none; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 0;
+}
+#confirm-screen.open { display: flex; }
+
+.cf-photo-wrap {
+  position: relative;
+  width: 85%; max-width: 340px;
+  border-radius: 20px; overflow: hidden;
+  border: 3px solid rgba(255,255,255,.12);
+  flex-shrink: 0;
+}
+#cf-img { width: 100%; display: block; max-height: 52vh; object-fit: cover; }
+
+/* Countdown ring no canto da foto */
+.cd-wrap {
+  position: absolute; bottom: 12px; right: 12px;
+  width: 48px; height: 48px;
+}
+.cd-wrap svg { transform: rotate(-90deg); }
+#cd-path {
+  stroke-dasharray: 126;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset .08s linear;
+}
+.cd-num {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 800; color: #fff;
+}
+
+.cf-name {
+  font-family: 'Syne', sans-serif; font-size: 21px; font-weight: 800;
+  margin-top: 20px; text-align: center;
+}
+.cf-type { font-size: 13px; color: var(--muted); margin-top: 3px; text-align: center; }
+
+.cf-hint {
+  font-size: 12px; color: rgba(255,255,255,.35);
+  margin-top: 6px; text-align: center;
+}
+
+.cf-btns {
+  display: flex; gap: 12px;
+  margin-top: 22px;
+  width: 85%; max-width: 340px;
+}
+.btn-retry {
+  flex: 1; padding: 15px;
+  border-radius: 11px;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.1);
+  color: var(--txt); font-size: 14px;
+  font-family: 'DM Sans', sans-serif; font-weight: 500;
+  cursor: pointer;
+}
+.btn-retry:active { background: rgba(255,255,255,.14); }
+.btn-ok {
+  flex: 2; padding: 15px;
+  border-radius: 11px;
+  background: var(--green); border: none;
+  color: #fff;
+  font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 800;
+  cursor: pointer;
+}
+.btn-ok:active { opacity: .82; }
+
+/* ═══════════════════════════════════════
+   TELA DONE — confirmação final
+═══════════════════════════════════════ */
+#done-screen {
+  position: fixed; inset: 0; z-index: 300;
+  background: rgba(0,0,0,.92); backdrop-filter: blur(14px);
+  display: none; flex-direction: column;
+  align-items: center; justify-content: center; gap: 4px;
+}
+#done-screen.open { display: flex; }
+
+.done-photo {
+  width: 90px; height: 90px; border-radius: 18px;
+  object-fit: cover; border: 3px solid var(--green);
+  margin-bottom: 4px;
+}
+.done-icon { font-size: 46px; margin-bottom: 4px; }
+.done-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px; font-weight: 800;
+}
+.done-type { font-size: 14px; color: var(--muted); margin-top: 2px; }
+.done-time {
+  font-family: 'Syne', sans-serif;
+  font-size: 42px; font-weight: 800;
+  color: var(--green); letter-spacing: -1.5px; margin-top: 4px;
+}
+.done-status {
+  font-size: 12px; margin-top: 4px;
+}
+.done-status.ok { color: var(--green); }
+.done-status.late { color: var(--yellow); }
+
+/* ═══════════════════════════════════════
+   TOAST
+═══════════════════════════════════════ */
+#toast {
+  position: fixed; bottom: 26px; left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: var(--s3); border: 1px solid var(--border);
+  color: var(--txt); padding: 10px 22px;
+  border-radius: 24px; font-size: 13px;
+  z-index: 500; opacity: 0;
+  transition: all .22s; white-space: nowrap; pointer-events: none;
+}
+#toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* scroll */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,.1); border-radius: 2px; }
+canvas { display: none; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="logo">Ponto<span>Fácil</span></div>
+    <div class="hdr-right">
+      <div class="hdr-clock" id="clock">--:--</div>
+      <div class="hdr-date"  id="hdr-date">--</div>
+    </div>
+  </div>
+
+  <!-- BUSCA -->
+  <div class="search-row">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input id="search" type="text" placeholder="Buscar nome..."
+             autocomplete="off" autocorrect="off" spellcheck="false"
+             oninput="renderGrid()">
+    </div>
+  </div>
+
+  <!-- GRADE DE FUNCIONÁRIOS -->
+  <div class="grid-scroll">
+    <div class="grid" id="grid"></div>
+  </div>
+
+</div>
+
+<!-- ════════ CÂMERA ════════ -->
+<div id="cam-screen">
+  <div class="cam-body">
+    <video id="cam-video" autoplay playsinline muted></video>
+    <div class="face-guide">
+      <div class="face-oval"><div class="scan-line"></div></div>
+    </div>
+    <div class="cam-who">
+      <div class="cam-av" id="cam-av"></div>
+      <div class="cam-info">
+        <div class="cam-name" id="cam-name">—</div>
+        <div class="cam-type" id="cam-type">Posicione o rosto e tire a foto</div>
+      </div>
+    </div>
+  </div>
+  <div class="cam-controls">
+    <button class="btn-round" onclick="camBack()">←</button>
+    <button class="btn-shutter" id="shutter-btn" onclick="shoot()"></button>
+    <button class="btn-round" onclick="flipCam()">🔄</button>
+  </div>
+</div>
+
+<!-- ════════ CONFIRMAÇÃO DE FOTO ════════ -->
+<div id="confirm-screen">
+  <div class="cf-photo-wrap">
+    <img id="cf-img" src="" alt="">
+    <div class="cd-wrap">
+      <svg width="48" height="48" viewBox="0 0 48 48">
+        <circle cx="24" cy="24" r="20" fill="rgba(0,0,0,.55)"
+                stroke="rgba(255,255,255,.12)" stroke-width="3"/>
+        <circle id="cd-path" cx="24" cy="24" r="20" fill="none"
+                stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <div class="cd-num" id="cd-num">5</div>
+    </div>
+  </div>
+  <div class="cf-name" id="cf-name">—</div>
+  <div class="cf-type" id="cf-type">—</div>
+  <div class="cf-hint">Confirma automaticamente em <span id="cd-num2">5</span>s</div>
+  <div class="cf-btns">
+    <button class="btn-retry" onclick="retryPhoto()">🔄 Refazer</button>
+    <button class="btn-ok"    onclick="confirmPhoto()">✓ Confirmar</button>
+  </div>
+</div>
+
+<!-- ════════ DONE ════════ -->
+<div id="done-screen" onclick="closeDone()">
+  <div id="done-icon"  class="done-icon">🟢</div>
+  <img  id="done-photo" class="done-photo" src="" alt="">
+  <div  id="done-name"  class="done-name">—</div>
+  <div  id="done-type"  class="done-type">—</div>
+  <div  id="done-time"  class="done-time">--:--</div>
+  <div  id="done-status" class="done-status ok"></div>
+</div>
+
+<div id="toast"></div>
+<canvas id="snap-canvas"></canvas>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+
+<script>
+/* ╔══════════════════════════════════════════════════╗
+   ║  ⚙️  COLE AQUI OS DADOS DO SEU PROJETO FIREBASE  ║
+   ╚══════════════════════════════════════════════════╝ */
+const FB = {
+  apiKey: "AIzaSyDODUW1C-ypTWG3El4Vkv6LUNwJ0RMjWzI",
+  authDomain: "ponto-goldi-yucard.firebaseapp.com",
+  projectId: "ponto-goldi-yucard",
+  storageBucket: "ponto-goldi-yucard.firebasestorage.app",
+  messagingSenderId: "371545252214",
+  appId: "1:371545252214:web:50a81e2d96a641e8165a57",
+  measurementId: "G-VWBG19JH3B"
+};
+
+/* ──────────────────────────────────────────
+   HORÁRIO PADRÃO DA EMPRESA
+   Almoço (saída 12h / retorno 13h) não tem
+   penalização — qualquer horário = OK.
+   Apenas a ENTRADA pode gerar "Atraso".
+────────────────────────────────────────── */
+const SCHED = {
+  entrada:       { h:8,  m:0 },
+  saidaAlmoco:   { h:12, m:0 },
+  retornoAlmoco: { h:13, m:0 },
+  saida:         { h:18, m:0 }
+};
+const TOLERANCIA = 10; // minutos de tolerância na entrada
+
+/* ──────────────────────────────────────────
+   FUNCIONÁRIOS PADRÃO
+   São substituídos pelos cadastrados no
+   Painel RH (Firebase) em tempo real.
+────────────────────────────────────────── */
+let EMPS = [
+  {id:'001', name:'Alex',    dept:'Vendas'},
+  {id:'002', name:'Bruno',   dept:'TI'},
+  {id:'003', name:'Paulo',   dept:'Operações'},
+  {id:'004', name:'João',    dept:'TI'},
+  {id:'005', name:'Carlos',  dept:'Financeiro'},
+  {id:'006', name:'Ana',     dept:'RH'},
+  {id:'007', name:'Julio',   dept:'Logística'},
+  {id:'008', name:'Amanda',  dept:'Marketing'},
+  {id:'009', name:'Renata',  dept:'Administrativo'},
+  {id:'010', name:'Diego',   dept:'Operações'},
+  {id:'011', name:'Patrícia',dept:'Vendas'},
+  {id:'012', name:'Marcos',  dept:'TI'},
+  {id:'013', name:'Beatriz', dept:'Financeiro'},
+  {id:'014', name:'Lúcia',   dept:'Financeiro'},
+  {id:'015', name:'André',   dept:'TI'},
+];
+
+/* ── Constantes ── */
+const TYPES  = ['Entrada','Saída Almoço','Retorno Almoço','Saída'];
+const ICONS  = ['🟢','🟡','🔵','🔴'];
+const NTAG   = ['nt-e','nt-l','nt-b','nt-x'];
+const NLBL   = ['Entrada','S. Almoço','Retorno','Saída'];
+const AVCLS  = ['av-0','av-1','av-2','av-3','av-4','av-5','av-6','av-7','av-8','av-9'];
+const WDAYS  = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const MONTHS = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+
+/* ── Firebase init ── */
+let db = null, storage = null;
+try {
+  if (FB.apiKey !== "SUA_API_KEY") {
+    firebase.initializeApp(FB);
+    db      = firebase.firestore();
+    storage = firebase.storage();
+    /* Escuta cadastros novos do Painel RH em tempo real */
+    db.collection('funcionarios')
+      .where('status','==','ativo')
+      .onSnapshot(snap => {
+        const lista = [];
+        snap.forEach(d => lista.push({ id: d.id, ...d.data() }));
+        if (lista.length > 0) { EMPS = lista; renderGrid(); }
+      });
+  }
+} catch(e) { console.warn('Firebase não configurado — modo demonstração.'); }
+
+/* ══════════════════════════════════════════
+   RELÓGIO
+══════════════════════════════════════════ */
+function tick() {
+  const n = new Date();
+  document.getElementById('clock').textContent =
+    n.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
+  document.getElementById('hdr-date').textContent =
+    `${WDAYS[n.getDay()]}, ${n.getDate()} de ${MONTHS[n.getMonth()]}`;
+}
+setInterval(tick, 1000); tick();
+
+/* ══════════════════════════════════════════
+   PONTOS LOCAIS (cache offline)
+══════════════════════════════════════════ */
+function today() { return new Date().toISOString().split('T')[0]; }
+function loadDay()    { return JSON.parse(localStorage.getItem('pts_' + today()) || '[]'); }
+function saveToDay(a) { localStorage.setItem('pts_' + today(), JSON.stringify(a)); }
+
+function punchesOf(uid) { return loadDay().filter(p => p.userId === uid); }
+function nextOf(uid) {
+  const n = punchesOf(uid).length;
+  return n < 4 ? n : null; /* null = completo */
+}
+
+/* ══════════════════════════════════════════
+   RENDER GRADE
+══════════════════════════════════════════ */
+function initials(name) {
+  return name.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
+}
+
+function renderGrid() {
+  const q = document.getElementById('search').value.toLowerCase().trim();
+  const list = q
+    ? EMPS.filter(e => e.name.toLowerCase().includes(q) || (e.dept||'').toLowerCase().includes(q))
+    : EMPS;
+
+  document.getElementById('grid').innerHTML = list.map((emp, i) => {
+    const ni   = nextOf(emp.id);
+    const done = (ni === null);
+    const col  = AVCLS[i % 10];
+
+    /* Avatar: foto cadastrada ou iniciais */
+    const avInner = emp.photoUrl
+      ? `<img src="${emp.photoUrl}" alt="">`
+      : initials(emp.name);
+
+    /* Tag de próximo ponto */
+    const tag = done
+      ? `<span class="next-tag nt-d">Completo ✓</span>`
+      : `<span class="next-tag ${NTAG[ni]}">${NLBL[ni]}</span>`;
+
+    /* Check no canto */
+    const check = done ? `<div class="done-check">✓</div>` : '';
+
+    return `
+      <div class="emp-card${done ? ' done' : ''}"
+           ${done ? '' : `onclick="pickEmp('${emp.id}')"`}>
+        ${check}
+        <div class="av ${done ? 'av-2' : col}">${avInner}</div>
+        <div class="emp-name">${emp.name}</div>
+        <div class="emp-dept">${emp.dept || ''}</div>
+        ${tag}
+      </div>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════════
+   CÂMERA
+══════════════════════════════════════════ */
+let mediaStream = null;
+let facingMode  = 'user';
+let selEmp      = null;
+let photoData   = null;
+
+function pickEmp(id) {
+  selEmp = EMPS.find(e => e.id === id);
+  if (!selEmp) return;
+  const ni = nextOf(id);
+  if (ni === null) { toast('Pontos do dia já completos!'); return; }
+
+  /* Preenche barra superior da câmera */
+  const i  = EMPS.indexOf(selEmp);
+  const av = document.getElementById('cam-av');
+  if (selEmp.photoUrl) {
+    av.innerHTML   = `<img src="${selEmp.photoUrl}" alt="">`;
+    av.className   = 'cam-av';
+  } else {
+    av.textContent = initials(selEmp.name);
+    av.className   = `cam-av ${AVCLS[i % 10]}`;
+  }
+  document.getElementById('cam-name').textContent = selEmp.name;
+  document.getElementById('cam-type').textContent = `Registrar: ${TYPES[ni]}`;
+
+  openScreen('cam-screen');
+  startCam();
+}
+
+async function startCam() {
+  stopCam();
+  try {
+    mediaStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode, width:{ ideal:1280 }, height:{ ideal:960 } },
+      audio: false
+    });
+    const v = document.getElementById('cam-video');
+    v.srcObject = mediaStream;
+    v.style.transform = facingMode === 'user' ? 'scaleX(-1)' : 'none';
+  } catch(e) {
+    toast('Câmera indisponível — verifique as permissões do Chrome');
+    camBack();
+  }
+}
+
+function stopCam() {
+  if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
+  document.getElementById('cam-video').srcObject = null;
+}
+
+function flipCam() {
+  facingMode = facingMode === 'user' ? 'environment' : 'user';
+  startCam();
+}
+
+function camBack() {
+  stopCam();
+  selEmp = null;
+  closeScreen('cam-screen');
+}
+
+/* ══════════════════════════════════════════
+   CAPTURA DE FOTO
+══════════════════════════════════════════ */
+function shoot() {
+  const btn = document.getElementById('shutter-btn');
+  btn.disabled = true;
+
+  const v = document.getElementById('cam-video');
+  const c = document.getElementById('snap-canvas');
+  c.width = 480; c.height = 640;
+  const ctx = c.getContext('2d');
+
+  if (facingMode === 'user') {
+    ctx.save(); ctx.scale(-1,1); ctx.translate(-480,0);
+    ctx.drawImage(v, 0, 0, 480, 640);
+    ctx.restore();
+  } else {
+    ctx.drawImage(v, 0, 0, 480, 640);
+  }
+  photoData = c.toDataURL('image/jpeg', 0.82);
+
+  stopCam();
+  closeScreen('cam-screen');
+  showConfirm();
+
+  btn.disabled = false;
+}
+
+/* ══════════════════════════════════════════
+   TELA DE CONFIRMAÇÃO + COUNTDOWN 5s
+══════════════════════════════════════════ */
+let cdTimer  = null;
+let cdRemain = 5;
+
+function showConfirm() {
+  const ni = nextOf(selEmp.id);
+  document.getElementById('cf-img').src         = photoData;
+  document.getElementById('cf-name').textContent = selEmp.name;
+  document.getElementById('cf-type').textContent = TYPES[ni] + ' — confirmar?';
+
+  openScreen('confirm-screen');
+  startCD(5);
+}
+
+function startCD(secs) {
+  clearCD();
+  cdRemain = secs;
+  const circle = document.getElementById('cd-path');
+  const numA   = document.getElementById('cd-num');
+  const numB   = document.getElementById('cd-num2');
+  const CIRC   = 126; /* 2π × r=20 */
+
+  function tick() {
+    numA.textContent = cdRemain;
+    numB.textContent = cdRemain;
+    circle.style.strokeDashoffset = CIRC * (1 - cdRemain / secs);
+    if (cdRemain <= 0) { confirmPhoto(); return; }
+    cdRemain--;
+  }
+  tick();
+  cdTimer = setInterval(tick, 1000);
+}
+
+function clearCD() {
+  if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
+}
+
+function retryPhoto() {
+  clearCD();
+  photoData = null;
+  closeScreen('confirm-screen');
+  openScreen('cam-screen');
+  startCam();
+}
+
+function confirmPhoto() {
+  clearCD();
+  closeScreen('confirm-screen');
+  savePunch();
+}
+
+/* ══════════════════════════════════════════
+   SALVAR PONTO
+══════════════════════════════════════════ */
+async function savePunch() {
+  const ni = nextOf(selEmp.id);
+  if (ni === null) { renderGrid(); return; }
+
+  const type = TYPES[ni];
+  const now  = new Date();
+  const time = now.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
+  const date = today();
+
+  /* Status — só entrada tem controle de atraso */
+  let status = 'OK';
+  if (ni === 0) {
+    const { h, m } = SCHED.entrada;
+    const diff = (now.getHours() * 60 + now.getMinutes()) - (h * 60 + m);
+    if (diff > TOLERANCIA) status = 'Atraso';
+  }
+  /* Saída p/ almoço, retorno e saída final = sempre OK (sem penalização) */
+
+  const punch = {
+    id:         `${selEmp.id}_${Date.now()}`,
+    userId:     selEmp.id,
+    userName:   selEmp.name,
+    dept:       selEmp.dept || '',
+    type, status, time, date,
+    timestamp:  now.toISOString(),
+    photoLocal: photoData,
+    photoUrl:   null,
+    adjusted:   false
+  };
+
+  /* 1 — salva localmente IMEDIATO (funciona offline) */
+  const day = loadDay();
+  day.push(punch);
+  saveToDay(day);
+
+  /* 2 — envia ao Firebase em segundo plano */
+  if (db) {
+    (async () => {
+      try {
+        let url = null;
+        if (storage && photoData) {
+          const ref = storage.ref(`pontos/${date}/${selEmp.id}_${Date.now()}.jpg`);
+          await ref.putString(photoData.split(',')[1], 'base64', { contentType:'image/jpeg' });
+          url = await ref.getDownloadURL();
+        }
+        await db.collection('pontos').add({ ...punch, photoLocal: null, photoUrl: url });
+      } catch(e) { console.warn('Firebase sync falhou — ponto salvo localmente.', e); }
+    })();
+  }
+
+  /* Feedback visual */
+  showDone(selEmp.name, type, time, ni, status, photoData);
+  photoData = null;
+  selEmp    = null;
+  renderGrid();
+}
+
+/* ══════════════════════════════════════════
+   FEEDBACK FINAL (tela verde)
+══════════════════════════════════════════ */
+let doneTimer = null;
+
+function showDone(name, type, time, ni, status, photo) {
+  document.getElementById('done-icon').textContent = ICONS[ni] || '✅';
+  const dp = document.getElementById('done-photo');
+  if (photo) { dp.src = photo; dp.style.display = 'block'; }
+  else        { dp.style.display = 'none'; }
+  document.getElementById('done-name').textContent   = name;
+  document.getElementById('done-type').textContent   = type + ' registrada';
+  document.getElementById('done-time').textContent   = time;
+  const st = document.getElementById('done-status');
+  if (status === 'Atraso') { st.textContent = '⚠️ Atraso registrado'; st.className = 'done-status late'; }
+  else                     { st.textContent = '';                       st.className = 'done-status ok'; }
+  openScreen('done-screen');
+  if (doneTimer) clearTimeout(doneTimer);
+  doneTimer = setTimeout(closeDone, 3000);
+}
+
+function closeDone() {
+  closeScreen('done-screen');
+}
+
+/* ══════════════════════════════════════════
+   UTILS
+══════════════════════════════════════════ */
+function openScreen(id)  { document.getElementById(id).classList.add('open'); }
+function closeScreen(id) { document.getElementById(id).classList.remove('open'); }
+
+let toastT = null;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('on');
+  if (toastT) clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.remove('on'), 3000);
+}
+
+/* Mantém a tela do Android acesa enquanto o app está aberto */
+if ('wakeLock' in navigator) {
+  navigator.wakeLock.request('screen').catch(() => {});
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible')
+      navigator.wakeLock.request('screen').catch(() => {});
+  });
+}
+
+/* ══ INICIALIZA ══ */
+renderGrid();
+</script>
+</body>
+</html>
