@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PontoFácil — Painel RH</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f1f5f9; --nav:#0f172a; --surface:#fff;
+  --s2:#f8fafc; --green:#10b981; --blue:#3b82f6;
+  --yellow:#f59e0b; --red:#ef4444;
+  --txt:#0f172a; --muted:#64748b; --border:#e2e8f0;
+  --r:14px; --rs:9px;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.04);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);display:flex;min-height:100vh}
+
+/* ─ SIDEBAR ─ */
+.sidebar{width:230px;background:var(--nav);min-height:100vh;flex-shrink:0;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:50}
+.sb-brand{padding:26px 22px 18px;border-bottom:1px solid rgba(255,255,255,.07)}
+.sb-brand .logo{font-family:'Syne',sans-serif;font-size:19px;font-weight:800;color:#fff}
+.sb-brand .logo span{color:var(--green)}
+.sb-brand .sub{font-size:10.5px;color:rgba(255,255,255,.3);margin-top:2px}
+.sb-nav{padding:14px 10px;flex:1;display:flex;flex-direction:column;gap:3px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:9px;color:rgba(255,255,255,.48);font-size:13px;font-weight:500;cursor:pointer;transition:all .18s}
+.nav-item:hover{background:rgba(255,255,255,.05);color:rgba(255,255,255,.8)}
+.nav-item.active{background:rgba(16,185,129,.14);color:var(--green)}
+.nav-icon{font-size:15px;width:18px;text-align:center}
+.badge-pill{margin-left:auto;background:var(--red);color:#fff;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.sb-foot{padding:14px 22px;border-top:1px solid rgba(255,255,255,.07);font-size:11px;color:rgba(255,255,255,.3)}
+.sb-foot strong{color:rgba(255,255,255,.6);display:block;margin-top:2px;font-size:12px}
+
+/* ─ MAIN ─ */
+.main{margin-left:230px;flex:1;display:flex;flex-direction:column}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40}
+.page-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:800}
+.topbar-r{display:flex;align-items:center;gap:10px}
+.live-chip{display:flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:rgba(16,185,129,.1);color:var(--green);font-size:12px;font-weight:500}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 1.4s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.tb-clock{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--muted)}
+
+.content{padding:24px 28px;flex:1}
+.page{display:none}
+.page.on{display:block}
+
+/* ─ METRICS ─ */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.metric{background:var(--surface);border-radius:var(--r);padding:18px 20px;border:1px solid var(--border);box-shadow:var(--shadow)}
+.m-lbl{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.m-val{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;margin-top:3px}
+.m-sub{font-size:11.5px;color:var(--muted);margin-top:3px}
+.c-green .m-val{color:var(--green)}
+.c-red   .m-val{color:var(--red)}
+.c-yellow.m-val{color:var(--yellow)}
+.c-blue  .m-val{color:var(--blue)}
+
+/* ─ CARD ─ */
+.card{background:var(--surface);border-radius:var(--r);border:1px solid var(--border);box-shadow:var(--shadow)}
+.card-hdr{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:800}
+.mb16{margin-bottom:16px} .mb24{margin-bottom:20px}
+
+/* ─ TABLE ─ */
+table{width:100%;border-collapse:collapse}
+th{padding:11px 18px;text-align:left;font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;background:var(--s2);border-bottom:1px solid var(--border)}
+td{padding:13px 18px;font-size:13px;border-top:1px solid var(--border);vertical-align:middle}
+tr:hover td{background:var(--s2)}
+
+.chip{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.ch-g{background:rgba(16,185,129,.1);color:var(--green)}
+.ch-r{background:rgba(239,68,68,.1);color:var(--red)}
+.ch-y{background:rgba(245,158,11,.1);color:var(--yellow)}
+.ch-b{background:rgba(59,130,246,.1);color:var(--blue)}
+.ch-gr{background:#f1f5f9;color:#64748b}
+
+.av-sm{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.uc{display:flex;align-items:center;gap:9px}
+.uc-name{font-weight:500;font-size:13px}
+.uc-sub{font-size:11px;color:var(--muted)}
+
+/* ─ THUMB FOTO ─ */
+.thumb{width:34px;height:34px;border-radius:6px;object-fit:cover;border:1px solid var(--border);cursor:pointer}
+.no-thumb{width:34px;height:34px;border-radius:6px;background:var(--s2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--muted)}
+
+/* ─ BUTTONS ─ */
+.btn{padding:7px 15px;border-radius:8px;font-size:12.5px;font-weight:500;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all .15s}
+.btn-primary{background:var(--green);color:#fff}
+.btn-primary:hover{opacity:.85}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--txt)}
+.btn-ghost:hover{background:var(--s2)}
+.btn-danger{background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+.btn-success{background:rgba(16,185,129,.1);color:var(--green);border:1px solid rgba(16,185,129,.2)}
+.btn-sm{padding:5px 11px;font-size:11.5px}
+
+/* ─ FORM ─ */
+.fg{display:flex;flex-direction:column;gap:5px}
+.fl{font-size:11.5px;font-weight:600;color:var(--muted)}
+.fi,.fs,.ft{
+  padding:9px 12px;border-radius:var(--rs);border:1px solid var(--border);
+  font-size:13.5px;font-family:'DM Sans',sans-serif;
+  outline:none;background:var(--surface);color:var(--txt);
+  transition:border-color .18s;
+}
+.fi:focus,.fs:focus,.ft:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,130,246,.08)}
+.ft{resize:vertical;min-height:80px;line-height:1.5}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+/* ─ MODAL ─ */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .22s}
+.modal-bg.on{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border-radius:18px;padding:28px;max-width:500px;width:92%;transform:translateY(18px);transition:transform .22s;max-height:90vh;overflow-y:auto}
+.modal-bg.on .modal{transform:translateY(0)}
+.modal-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;margin-bottom:18px}
+
+/* ─ JUSTIFY ITEM ─ */
+.jitem{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 18px;display:flex;gap:14px;align-items:flex-start}
+.jicon{font-size:22px;flex-shrink:0}
+.jbody{flex:1}
+.jtitle{font-weight:500;font-size:13.5px}
+.jmeta{font-size:12px;color:var(--muted);margin-top:2px}
+.jdesc{font-size:13px;margin-top:6px;line-height:1.5;color:var(--txt)}
+.jbtns{display:flex;gap:8px;margin-top:10px}
+
+/* ─ TABS ─ */
+.tabs{display:flex;gap:0;background:var(--s2);border-radius:9px;padding:4px;width:fit-content;margin-bottom:18px;border:1px solid var(--border)}
+.tab{padding:7px 16px;border-radius:6px;font-size:12.5px;font-weight:500;cursor:pointer;color:var(--muted);transition:all .18s}
+.tab.active{background:var(--surface);color:var(--txt);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* ─ PHOTO MODAL ─ */
+.pm-img{width:100%;max-height:420px;object-fit:cover;border-radius:12px;margin-bottom:12px}
+
+/* ─ TOAST ─ */
+#toast{position:fixed;bottom:22px;right:22px;padding:11px 18px;background:var(--txt);color:#fff;border-radius:10px;font-size:13px;z-index:500;opacity:0;transition:all .25s;transform:translateY(8px)}
+#toast.on{opacity:1;transform:translateY(0)}
+
+/* ─ DIVIDER ─ */
+.dv{height:1px;background:var(--border);margin:12px 0}
+
+/* scrollbar */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sb-brand">
+    <div class="logo">Ponto<span>Fácil</span></div>
+    <div class="sub">Painel RH</div>
+  </div>
+  <div class="sb-nav">
+    <div class="nav-item active" onclick="goto('dashboard')"><span class="nav-icon">📊</span>Dashboard</div>
+    <div class="nav-item"        onclick="goto('pontos')">   <span class="nav-icon">⏱️</span>Pontos</div>
+    <div class="nav-item"        onclick="goto('func')">     <span class="nav-icon">👥</span>Funcionários</div>
+    <div class="nav-item"        onclick="goto('just')">     <span class="nav-icon">📋</span>Justificativas<span class="badge-pill" id="jbadge">0</span></div>
+    <div class="nav-item"        onclick="goto('relat')">    <span class="nav-icon">📈</span>Relatórios</div>
+    <div class="nav-item"        onclick="goto('config')">   <span class="nav-icon">⚙️</span>Configurações</div>
+  </div>
+  <div class="sb-foot">Logado como<strong>RH — Administrador</strong></div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="page-title" id="page-title">Dashboard</div>
+    <div class="topbar-r">
+      <div class="live-chip"><div class="live-dot"></div>Ao vivo</div>
+      <div class="tb-clock" id="rh-clock">--:--:--</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page on" id="page-dashboard">
+      <div class="metrics">
+        <div class="metric c-green">
+          <div class="m-lbl">Presentes hoje</div>
+          <div class="m-val" id="m-pres">0</div>
+          <div class="m-sub" id="m-pres-sub">de 0 funcionários</div>
+        </div>
+        <div class="metric c-red">
+          <div class="m-lbl">Ausentes</div>
+          <div class="m-val" id="m-aus">0</div>
+          <div class="m-sub">sem registro hoje</div>
+        </div>
+        <div class="metric c-yellow">
+          <div class="m-lbl">Atrasos</div>
+          <div class="m-val" id="m-late">0</div>
+          <div class="m-sub">na entrada</div>
+        </div>
+        <div class="metric">
+          <div class="m-lbl">Pontos hoje</div>
+          <div class="m-val c-blue" id="m-total" style="color:var(--blue)">0</div>
+          <div class="m-sub">batidas registradas</div>
+        </div>
+      </div>
+
+      <!-- Status tempo real -->
+      <div class="card mb24">
+        <div class="card-hdr">
+          <div class="card-title">Status em Tempo Real</div>
+          <div style="font-size:11px;color:var(--muted)" id="last-upd">—</div>
+        </div>
+        <table>
+          <thead><tr>
+            <th>Funcionário</th><th>Depto</th>
+            <th>Entrada</th><th>S. Almoço</th><th>Retorno</th><th>Saída</th><th>Status</th>
+          </tr></thead>
+          <tbody id="rt-table"></tbody>
+        </table>
+      </div>
+
+      <!-- Últimas batidas -->
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">Últimas Batidas</div>
+          <button class="btn btn-ghost btn-sm" onclick="goto('pontos')">Ver todas →</button>
+        </div>
+        <table>
+          <thead><tr><th>Foto</th><th>Funcionário</th><th>Tipo</th><th>Horário</th><th>Status</th></tr></thead>
+          <tbody id="latest-tbl"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PONTOS -->
+    <div class="page" id="page-pontos">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:18px">
+        <div class="filters">
+          <input type="date" class="fi" id="f-date" style="width:150px">
+          <input type="text" class="fi" placeholder="Buscar nome…" id="f-name" oninput="renderPunches()" style="width:180px">
+          <select class="fs" id="f-type" onchange="renderPunches()" style="width:160px">
+            <option value="">Todos os tipos</option>
+            <option>Entrada</option><option>Saída Almoço</option>
+            <option>Retorno Almoço</option><option>Saída</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="openAdjModal()">+ Ajustar / Adicionar</button>
+      </div>
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">Registros de Ponto</div>
+          <span class="chip ch-b" id="punch-count">0 registros</span>
+        </div>
+        <table>
+          <thead><tr><th>Foto</th><th>Funcionário</th><th>Depto</th><th>Tipo</th><th>Data</th><th>Horário</th><th>Status</th><th></th></tr></thead>
+          <tbody id="punches-tbl"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- FUNCIONÁRIOS -->
+    <div class="page" id="page-func">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+        <input type="text" class="fi" placeholder="Buscar…" id="f-emp" oninput="renderEmps()" style="width:220px">
+        <button class="btn btn-primary" onclick="openEmpModal()">+ Cadastrar Funcionário</button>
+      </div>
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title">Funcionários Cadastrados</div>
+          <span class="chip ch-b" id="emp-count">0 ativos</span>
+        </div>
+        <table>
+          <thead><tr><th>Funcionário</th><th>Matrícula</th><th>Departamento</th><th>Cargo</th><th>Status</th><th></th></tr></thead>
+          <tbody id="emps-tbl"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- JUSTIFICATIVAS -->
+    <div class="page" id="page-just">
+      <div class="tabs">
+        <div class="tab active" onclick="jTab('pendente',this)">Pendentes</div>
+        <div class="tab"        onclick="jTab('aprovado',this)">Aprovados</div>
+        <div class="tab"        onclick="jTab('reprovado',this)">Reprovados</div>
+      </div>
+      <div id="just-list" style="display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+
+    <!-- RELATÓRIOS -->
+    <div class="page" id="page-relat">
+      <div style="display:grid;grid-template-columns:320px 1fr;gap:18px;margin-bottom:20px">
+        <div class="card" style="padding:22px">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px">Gerar relatório</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="fg"><label class="fl">Período</label>
+              <div style="display:flex;gap:8px">
+                <input type="date" class="fi" id="r-start">
+                <input type="date" class="fi" id="r-end">
+              </div>
+            </div>
+            <div class="fg"><label class="fl">Funcionário</label>
+              <select class="fs" id="r-emp"><option value="">Todos</option></select>
+            </div>
+            <div class="fg"><label class="fl">Tipo de relatório</label>
+              <select class="fs" id="r-type">
+                <option>Espelho de Ponto</option>
+                <option>Resumo Mensal</option>
+                <option>Faltas e Atrasos</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" style="width:100%" onclick="genReport()">📄 Gerar</button>
+          </div>
+        </div>
+        <div class="card" style="padding:22px">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px">Resumo do mês</div>
+          <div id="month-sum"></div>
+        </div>
+      </div>
+      <div class="card" id="report-out" style="display:none">
+        <div class="card-hdr">
+          <div class="card-title" id="report-title">Relatório</div>
+          <button class="btn btn-ghost btn-sm" onclick="window.print()">🖨️ Imprimir</button>
+        </div>
+        <div id="report-body" style="padding:22px"></div>
+      </div>
+    </div>
+
+    <!-- CONFIGURAÇÕES -->
+    <div class="page" id="page-config">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+        <div class="card" style="padding:22px">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:14px">Empresa</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="fg"><label class="fl">Nome da empresa</label><input class="fi" id="cfg-co" value="Empresa Demo Ltda"></div>
+            <div class="fg"><label class="fl">CNPJ</label><input class="fi" id="cfg-cnpj" placeholder="00.000.000/0001-00"></div>
+            <div class="fg"><label class="fl">Tolerância entrada (min)</label><input type="number" class="fi" id="cfg-tol" value="10"></div>
+            <button class="btn btn-primary" onclick="saveCfg()">Salvar</button>
+          </div>
+        </div>
+        <div class="card" style="padding:22px">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:14px">Horário padrão</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="fg"><label class="fl">Entrada</label><input type="time" class="fi" id="cfg-e" value="08:00"></div>
+            <div class="fg"><label class="fl">Saída almoço</label><input type="time" class="fi" id="cfg-l" value="12:00"></div>
+            <div class="fg"><label class="fl">Retorno almoço</label><input type="time" class="fi" id="cfg-b" value="13:00"></div>
+            <div class="fg"><label class="fl">Saída</label><input type="time" class="fi" id="cfg-x" value="18:00"></div>
+            <button class="btn btn-primary" onclick="saveCfg()">Salvar</button>
+          </div>
+        </div>
+        <div class="card" style="padding:22px;grid-column:1/-1">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:14px">Admins RH</div>
+          <div style="display:flex;gap:8px;margin-bottom:12px">
+            <input class="fi" id="adm-email" placeholder="email@empresa.com" style="flex:1">
+            <button class="btn btn-primary" onclick="addAdmin()">+ Adicionar</button>
+          </div>
+          <div id="admins-list">
+            <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px">
+              <span>rh@empresa.com</span><span class="chip ch-g">Principal</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- MODAL AJUSTE PONTO -->
+<div class="modal-bg" id="modal-adj">
+  <div class="modal">
+    <div class="modal-title">Ajustar / Adicionar Ponto</div>
+    <div style="display:flex;flex-direction:column;gap:13px">
+      <div class="fg"><label class="fl">Funcionário</label><select class="fs" id="adj-emp"></select></div>
+      <div class="fg2">
+        <div class="fg"><label class="fl">Data</label><input type="date" class="fi" id="adj-date"></div>
+        <div class="fg"><label class="fl">Tipo</label>
+          <select class="fs" id="adj-type">
+            <option>Entrada</option><option>Saída Almoço</option>
+            <option>Retorno Almoço</option><option>Saída</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg"><label class="fl">Horário</label><input type="time" class="fi" id="adj-time"></div>
+      <div class="fg"><label class="fl">Motivo do ajuste</label><textarea class="ft" id="adj-reason" placeholder="Descreva o motivo…"></textarea></div>
+      <div style="display:flex;gap:10px;margin-top:4px">
+        <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-adj')">Cancelar</button>
+        <button class="btn btn-primary" style="flex:2" onclick="saveAdj()">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NOVO FUNCIONÁRIO -->
+<div class="modal-bg" id="modal-emp">
+  <div class="modal">
+    <div class="modal-title">Cadastrar Funcionário</div>
+    <div style="display:flex;flex-direction:column;gap:13px">
+      <div class="fg" style="grid-column:1/-1"><label class="fl">Nome completo *</label><input class="fi" id="ne-name" placeholder="Nome Sobrenome"></div>
+      <div class="fg2">
+        <div class="fg"><label class="fl">Matrícula *</label><input class="fi" id="ne-id" placeholder="001"></div>
+        <div class="fg"><label class="fl">CPF</label><input class="fi" id="ne-cpf" placeholder="000.000.000-00"></div>
+      </div>
+      <div class="fg2">
+        <div class="fg"><label class="fl">Departamento</label><input class="fi" id="ne-dept" placeholder="Vendas"></div>
+        <div class="fg"><label class="fl">Cargo</label><input class="fi" id="ne-role" placeholder="Vendedor"></div>
+      </div>
+      <div class="fg2">
+        <div class="fg"><label class="fl">Horário entrada</label><input type="time" class="fi" id="ne-entry" value="08:00"></div>
+        <div class="fg"><label class="fl">Horário saída</label><input type="time" class="fi" id="ne-exit" value="18:00"></div>
+      </div>
+      <div style="background:var(--s2);border-radius:var(--rs);padding:14px;text-align:center;border:1.5px dashed var(--border)">
+        <div style="font-size:22px;margin-bottom:4px">📸</div>
+        <div style="font-size:12px;color:var(--muted)">A foto é capturada automaticamente pelo celular de ponto na primeira batida</div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:4px">
+        <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-emp')">Cancelar</button>
+        <button class="btn btn-primary" style="flex:2" onclick="saveEmp()">Cadastrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL FOTO -->
+<div class="modal-bg" id="modal-photo">
+  <div class="modal" style="max-width:360px">
+    <img id="pm-img" class="pm-img" src="" alt="">
+    <div id="pm-info" style="font-size:12px;color:var(--muted);text-align:center"></div>
+    <div style="text-align:center;margin-top:14px">
+      <button class="btn btn-ghost" onclick="closeModal('modal-photo')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+
+<script>
+/* ╔════════════════════════════════════════╗
+   ║ ⚙️  MESMA CONFIG DO app-celular.html   ║
+   ╚════════════════════════════════════════╝ */
+const FB = {
+  apiKey: "AIzaSyDODUW1C-ypTWG3El4Vkv6LUNwJ0RMjWzI",
+  authDomain: "ponto-goldi-yucard.firebaseapp.com",
+  projectId: "ponto-goldi-yucard",
+  storageBucket: "ponto-goldi-yucard.firebasestorage.app",
+  messagingSenderId: "371545252214",
+  appId: "1:371545252214:web:50a81e2d96a641e8165a57",
+  measurementId: "G-VWBG19JH3B"
+};
+
+/* ── Demo data ── */
+let EMPS = [
+  {id:'001',name:'Alex',     dept:'Vendas',      role:'Vendedor',     status:'ativo'},
+  {id:'002',name:'Bruno',    dept:'TI',           role:'Dev',          status:'ativo'},
+  {id:'003',name:'Paulo',    dept:'Operações',    role:'Operador',     status:'ativo'},
+  {id:'004',name:'João',     dept:'TI',           role:'Suporte',      status:'ativo'},
+  {id:'005',name:'Carlos',   dept:'Financeiro',   role:'Contador',     status:'ativo'},
+  {id:'006',name:'Ana',      dept:'RH',           role:'Analista',     status:'ativo'},
+  {id:'007',name:'Julio',    dept:'Logística',    role:'Motorista',    status:'ativo'},
+  {id:'008',name:'Amanda',   dept:'Marketing',    role:'Designer',     status:'ativo'},
+  {id:'009',name:'Renata',   dept:'Administrativo',role:'Recepção',   status:'ativo'},
+  {id:'010',name:'Diego',    dept:'Operações',    role:'Supervisor',   status:'ativo'},
+  {id:'011',name:'Patrícia', dept:'Vendas',       role:'Gerente',      status:'ativo'},
+  {id:'012',name:'Marcos',   dept:'TI',           role:'Dev Senior',   status:'ativo'},
+  {id:'013',name:'Beatriz',  dept:'Financeiro',   role:'Auxiliar',     status:'ativo'},
+  {id:'014',name:'Lúcia',    dept:'Financeiro',   role:'Gerente Fin.', status:'ativo'},
+  {id:'015',name:'André',    dept:'TI',           role:'DevOps',       status:'ativo'},
+];
+
+let PUNCHES = [];
+let JUSTS   = [
+  {id:'j1',userId:'009',userName:'Renata Cruz',type:'Atestado médico',date:td(),punch:'Dia inteiro',desc:'Consulta médica.',status:'pendente'},
+  {id:'j2',userId:'010',userName:'Diego',      type:'Ajuste de horário',date:td(),punch:'Entrada',time:'09:30',desc:'Portaria travou.',status:'pendente'},
+];
+
+const TYPES  = ['Entrada','Saída Almoço','Retorno Almoço','Saída'];
+const ICONS  = ['🟢','🟡','🔵','🔴'];
+const AVCLS  = ['c0','c1','c2','c3','c4','c5','c6','c7','c8','c9'];
+const WDAYS  = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const MONTHS = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+
+/* ── Firebase ── */
+let db=null, storage=null;
+try {
+  if(FB.apiKey!=="SUA_API_KEY"){
+    firebase.initializeApp(FB);
+    db=firebase.firestore();
+    storage=firebase.storage();
+    listenFB();
+  }
+} catch(e){ console.warn('Demo mode'); genDemoPunches(); }
+if(!db) genDemoPunches();
+
+function listenFB(){
+  const today = td();
+  db.collection('pontos').where('date','==',today).onSnapshot(snap=>{
+    PUNCHES = PUNCHES.filter(p=>p.date!==today);
+    snap.forEach(d=>PUNCHES.push({id:d.id,...d.data()}));
+    renderDashboard();
+  });
+  db.collection('justificativas').where('status','==','pendente').onSnapshot(snap=>{
+    snap.forEach(d=>{ if(!JUSTS.find(j=>j.id===d.id)) JUSTS.push({id:d.id,...d.data()}); });
+    updJBadge();
+  });
+  db.collection('funcionarios').onSnapshot(snap=>{
+    const l=[];
+    snap.forEach(d=>l.push({id:d.id,...d.data()}));
+    if(l.length>0){EMPS=l;}
+    renderDashboard();
+  });
+}
+
+function genDemoPunches(){
+  const today=td();
+  const times=[['08:01','08:24'],['12:02','12:00'],['13:00','13:05'],['18:00','18:10']];
+  EMPS.slice(0,11).forEach((e,ei)=>{
+    const late=ei===2||ei===6;
+    TYPES.forEach((type,ti)=>{
+      if(ti>=3&&ei>=8) return;
+      PUNCHES.push({
+        id:`${e.id}_${ti}`,userId:e.id,userName:e.name,dept:e.dept,
+        type,status:(late&&ti===0)?'Atraso':'OK',
+        time:late?times[ti][1]:times[ti][0],date:today,
+        timestamp:new Date().toISOString(),photoUrl:null,adjusted:false
+      });
+    });
+  });
+}
+
+/* ── Relógio ── */
+function tick(){
+  const n=new Date();
+  document.getElementById('rh-clock').textContent=n.toLocaleTimeString('pt-BR');
+  document.getElementById('last-upd').textContent='Atualizado às '+n.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+}
+setInterval(tick,1000); tick();
+
+function td(){ return new Date().toISOString().split('T')[0]; }
+function initials(n){ return n.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase(); }
+
+/* ── Nav ── */
+const PAGE_TITLES={dashboard:'Dashboard',pontos:'Registro de Pontos',func:'Funcionários',just:'Justificativas',relat:'Relatórios',config:'Configurações'};
+function goto(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('on');
+  document.querySelector(`.nav-item[onclick*="${name}"]`).classList.add('active');
+  document.getElementById('page-title').textContent=PAGE_TITLES[name]||name;
+  if(name==='pontos'){renderPunches();}
+  if(name==='func'){renderEmps();}
+  if(name==='just'){renderJusts('pendente');}
+  if(name==='relat'){renderMonthSum();}
+}
+
+/* ── Dashboard ── */
+function renderDashboard(){
+  const today=td();
+  const tp=PUNCHES.filter(p=>p.date===today);
+  const presIds=[...new Set(tp.map(p=>p.userId))];
+  const aus=EMPS.filter(e=>!presIds.includes(e.id)&&e.status==='ativo');
+  const lates=tp.filter(p=>p.status==='Atraso').length;
+
+  document.getElementById('m-pres').textContent=presIds.length;
+  document.getElementById('m-pres-sub').textContent=`de ${EMPS.filter(e=>e.status==='ativo').length} funcionários`;
+  document.getElementById('m-aus').textContent=aus.length;
+  document.getElementById('m-late').textContent=lates;
+  document.getElementById('m-total').textContent=tp.length;
+
+  /* Tabela realtime */
+  document.getElementById('rt-table').innerHTML=EMPS.filter(e=>e.status==='ativo').map((emp,i)=>{
+    const ep=tp.filter(p=>p.userId===emp.id);
+    const byT={};ep.forEach(p=>{byT[p.type]=p;});
+    const pres=ep.length>0;
+    const cells=TYPES.map(t=>{
+      const p=byT[t];
+      if(!p) return `<td style="color:var(--muted)">—</td>`;
+      return `<td><span style="font-weight:500">${p.time}</span>${p.status!=='OK'?` <span class="chip ch-y" style="margin-left:4px">${p.status}</span>`:''}</td>`;
+    }).join('');
+    const chip=!pres?'<span class="chip ch-r">Ausente</span>':ep.length===4?'<span class="chip ch-gr">Encerrado</span>':'<span class="chip ch-g">Presente</span>';
+    const col=AVCLS[i%10];
+    return `<tr>
+      <td><div class="uc">
+        <div class="av-sm" style="background:rgba(59,130,246,.12);color:#93c5fd;font-family:'Syne',sans-serif;font-size:11px;font-weight:700">${initials(emp.name)}</div>
+        <div><div class="uc-name">${emp.name}</div><div class="uc-sub">${emp.dept||''}</div></div>
+      </div></td>
+      ${cells}
+      <td>${chip}</td>
+    </tr>`;
+  }).join('');
+
+  /* Últimas */
+  document.getElementById('latest-tbl').innerHTML=[...PUNCHES].filter(p=>p.date===today).reverse().slice(0,8).map(p=>`
+    <tr>
+      <td>${p.photoUrl?`<img src="${p.photoUrl}" class="thumb" onclick="viewPhoto('${p.photoUrl}','${p.userName}')">`:'<div class="no-thumb">📷</div>'}</td>
+      <td><span style="font-weight:500">${p.userName}</span></td>
+      <td><span class="chip ch-b">${p.type}</span></td>
+      <td style="font-weight:600">${p.time}</td>
+      <td><span class="chip ${p.status==='OK'?'ch-g':p.status==='Atraso'?'ch-y':'ch-r'}">${p.status}</span></td>
+    </tr>`).join('')||'<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--muted)">Nenhuma batida hoje</td></tr>';
+}
+setInterval(renderDashboard,30000); renderDashboard();
+
+/* ── Pontos ── */
+function renderPunches(){
+  let r=[...PUNCHES];
+  const n=document.getElementById('f-name')?.value?.toLowerCase()||'';
+  const t=document.getElementById('f-type')?.value||'';
+  const d=document.getElementById('f-date')?.value||'';
+  if(n)r=r.filter(p=>p.userName.toLowerCase().includes(n));
+  if(t)r=r.filter(p=>p.type===t);
+  if(d)r=r.filter(p=>p.date===d);
+  document.getElementById('punch-count').textContent=r.length+' registros';
+  document.getElementById('punches-tbl').innerHTML=r.reverse().map(p=>`
+    <tr>
+      <td>${p.photoUrl?`<img src="${p.photoUrl}" class="thumb" onclick="viewPhoto('${p.photoUrl}','${p.userName}')">`:'<div class="no-thumb">📷</div>'}</td>
+      <td style="font-weight:500">${p.userName}</td>
+      <td style="color:var(--muted)">${p.dept||''}</td>
+      <td><span class="chip ch-b">${p.type}</span></td>
+      <td style="font-size:12px">${p.date}</td>
+      <td style="font-weight:600">${p.time}</td>
+      <td><span class="chip ${p.status==='OK'?'ch-g':p.status==='Atraso'?'ch-y':'ch-r'}">${p.status}${p.adjusted?' ✏️':''}</span></td>
+      <td><button class="btn btn-ghost btn-sm" onclick="toast('Editar: '+${JSON.stringify(p.id)})">✏️</button></td>
+    </tr>`).join('')||'<tr><td colspan="8" style="text-align:center;padding:28px;color:var(--muted)">Nenhum registro encontrado</td></tr>';
+}
+
+/* ── Funcionários ── */
+function renderEmps(){
+  const q=document.getElementById('f-emp')?.value?.toLowerCase()||'';
+  const list=q?EMPS.filter(e=>e.name.toLowerCase().includes(q)||e.dept?.toLowerCase().includes(q)):EMPS;
+  document.getElementById('emp-count').textContent=EMPS.filter(e=>e.status==='ativo').length+' ativos';
+  document.getElementById('emps-tbl').innerHTML=list.map((e,i)=>`
+    <tr>
+      <td><div class="uc">
+        <div class="av-sm" style="background:rgba(59,130,246,.12);color:#93c5fd;font-family:'Syne',sans-serif;font-size:11px;font-weight:700">${initials(e.name)}</div>
+        <div class="uc-name">${e.name}</div>
+      </div></td>
+      <td><span class="chip ch-gr">#${e.id}</span></td>
+      <td>${e.dept||'—'}</td>
+      <td style="color:var(--muted)">${e.role||'—'}</td>
+      <td><span class="chip ${e.status==='ativo'?'ch-g':'ch-r'}">${e.status||'ativo'}</span></td>
+      <td style="display:flex;gap:6px">
+        <button class="btn btn-ghost btn-sm" onclick="toast('Editando '+${JSON.stringify(e.name)})">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="toggleEmp('${e.id}')">🚫</button>
+      </td>
+    </tr>`).join('');
+}
+
+function toggleEmp(id){
+  const e=EMPS.find(x=>x.id===id);
+  if(e){e.status=e.status==='ativo'?'inativo':'ativo';renderEmps();}
+}
+
+/* ── Justificativas ── */
+let jTabCur='pendente';
+function jTab(tab,el){
+  jTabCur=tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderJusts(tab);
+}
+const JICONS={'Atestado médico':'🏥','Ajuste de horário':'⏰','Esqueci de bater':'😅','Trabalho remoto':'🏠','Hora extra':'⚡','Falta justificada':'📅','Outro':'📋'};
+function renderJusts(tab){
+  const items=JUSTS.filter(j=>j.status===tab);
+  document.getElementById('just-list').innerHTML=items.map(j=>`
+    <div class="jitem">
+      <div class="jicon">${JICONS[j.type]||'📋'}</div>
+      <div class="jbody">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <div class="jtitle">${j.userName}</div>
+          <span class="chip ch-b">${j.type}</span>
+          <span class="chip ${j.status==='pendente'?'ch-y':j.status==='aprovado'?'ch-g':'ch-r'}">${j.status}</span>
+        </div>
+        <div class="jmeta">${j.date} — ${j.punch}${j.time?' às '+j.time:''}</div>
+        <div class="jdesc">${j.desc}</div>
+        ${tab==='pendente'?`<div class="jbtns">
+          <button class="btn btn-success btn-sm" onclick="approveJ('${j.id}')">✓ Aprovar</button>
+          <button class="btn btn-danger btn-sm"  onclick="rejectJ('${j.id}')">✗ Reprovar</button>
+        </div>`:''}
+      </div>
+    </div>`).join('')||`<div style="text-align:center;padding:40px;color:var(--muted)">Nenhuma solicitação ${tab}</div>`;
+}
+function approveJ(id){const j=JUSTS.find(x=>x.id===id);if(j)j.status='aprovado';renderJusts(jTabCur);updJBadge();toast('Aprovada!');if(db)db.collection('justificativas').doc(id).update({status:'aprovado'}).catch(()=>{});}
+function rejectJ(id){const j=JUSTS.find(x=>x.id===id);if(j)j.status='reprovado';renderJusts(jTabCur);updJBadge();toast('Reprovada.');}
+function updJBadge(){const n=JUSTS.filter(j=>j.status==='pendente').length;const b=document.getElementById('jbadge');b.textContent=n;b.style.display=n?'flex':'none';}
+updJBadge();
+
+/* ── Relatórios ── */
+function renderMonthSum(){
+  const now=new Date();
+  document.getElementById('r-start').value=new Date(now.getFullYear(),now.getMonth(),1).toISOString().split('T')[0];
+  document.getElementById('r-end').value=td();
+  const sel=document.getElementById('r-emp');
+  sel.innerHTML='<option value="">Todos</option>'+EMPS.map(e=>`<option value="${e.id}">${e.name}</option>`).join('');
+  document.getElementById('month-sum').innerHTML=[
+    ['Dias úteis no mês','22'],['Dias com presença','18'],
+    ['Total de faltas','10'],['Total de atrasos','8'],
+    ['Horas extras acumuladas','24h'],['Justificativas pendentes',JUSTS.filter(j=>j.status==='pendente').length]
+  ].map(([l,v])=>`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px"><span style="color:var(--muted)">${l}</span><span style="font-weight:600">${v}</span></div>`).join('');
+}
+
+function genReport(){
+  const empId=document.getElementById('r-emp').value;
+  const type=document.getElementById('r-type').value;
+  const start=document.getElementById('r-start').value;
+  const end=document.getElementById('r-end').value;
+  const emp=empId?EMPS.find(e=>e.id===empId):null;
+  document.getElementById('report-title').textContent=`${type}${emp?' — '+emp.name:''} (${start} a ${end})`;
+  let recs=empId?PUNCHES.filter(p=>p.userId===empId):PUNCHES;
+  const byDate={};
+  recs.forEach(r=>{if(!byDate[r.date])byDate[r.date]=[];byDate[r.date].push(r);});
+  document.getElementById('report-body').innerHTML=`
+    <table>
+      <thead><tr>
+        <th>Data</th>${!empId?'<th>Funcionário</th>':''}
+        <th>Entrada</th><th>S. Almoço</th><th>Retorno</th><th>Saída</th><th>Horas</th><th>Status</th>
+      </tr></thead>
+      <tbody>${Object.entries(byDate).map(([date,ps])=>{
+        const bt={};ps.forEach(p=>{bt[p.type]=p;});
+        const e=bt['Entrada']?.time,x=bt['Saída']?.time;
+        let hrs='—';
+        if(e&&x){try{const[eh,em]=e.split(':').map(Number),[xh,xm]=x.split(':').map(Number);const m=(xh*60+xm)-(eh*60+em)-60;hrs=Math.floor(m/60)+'h'+String(m%60).padStart(2,'0');}catch{}}
+        const late=ps.some(p=>p.status==='Atraso');
+        return `<tr>
+          <td>${date}</td>${!empId?`<td style="font-weight:500">${ps[0]?.userName||''}</td>`:''}
+          <td>${bt['Entrada']?.time||'—'}</td>
+          <td>${bt['Saída Almoço']?.time||'—'}</td>
+          <td>${bt['Retorno Almoço']?.time||'—'}</td>
+          <td>${bt['Saída']?.time||'—'}</td>
+          <td style="font-weight:600">${hrs}</td>
+          <td><span class="chip ${late?'ch-y':'ch-g'}">${late?'Atraso':'OK'}</span></td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table>`;
+  document.getElementById('report-out').style.display='block';
+  document.getElementById('report-out').scrollIntoView({behavior:'smooth'});
+}
+
+/* ── Modais ── */
+function openAdjModal(){
+  document.getElementById('adj-emp').innerHTML=EMPS.map(e=>`<option value="${e.id}">${e.name}</option>`).join('');
+  document.getElementById('adj-date').value=td();
+  openModal('modal-adj');
+}
+function saveAdj(){
+  const empId=document.getElementById('adj-emp').value;
+  const emp=EMPS.find(e=>e.id===empId);
+  const time=document.getElementById('adj-time').value;
+  const type=document.getElementById('adj-type').value;
+  const date=document.getElementById('adj-date').value;
+  const reason=document.getElementById('adj-reason').value;
+  if(!time){toast('Informe o horário');return;}
+  const punch={id:`${empId}_adj_${Date.now()}`,userId:empId,userName:emp.name,dept:emp.dept||'',type,status:'Ajustado (RH)',time,date,timestamp:new Date().toISOString(),photoUrl:null,adjusted:true,adjustReason:reason};
+  PUNCHES.push(punch);
+  if(db)db.collection('pontos').add({...punch}).catch(()=>{});
+  closeModal('modal-adj');
+  renderDashboard();
+  toast('Ponto ajustado com sucesso');
+}
+
+function openEmpModal(){openModal('modal-emp');}
+function saveEmp(){
+  const name=document.getElementById('ne-name').value.trim();
+  if(!name){toast('Preencha o nome');return;}
+  const emp={id:document.getElementById('ne-id').value||String(Date.now()).slice(-4),name,dept:document.getElementById('ne-dept').value,role:document.getElementById('ne-role').value,entryTime:document.getElementById('ne-entry').value,exitTime:document.getElementById('ne-exit').value,status:'ativo'};
+  EMPS.push(emp);
+  if(db)db.collection('funcionarios').add(emp).catch(()=>{});
+  closeModal('modal-emp');
+  toast('Funcionário cadastrado!');
+  renderDashboard();
+}
+
+function viewPhoto(src,info){
+  document.getElementById('pm-img').src=src;
+  document.getElementById('pm-info').textContent=info;
+  openModal('modal-photo');
+}
+
+function openModal(id){document.getElementById(id).classList.add('on');}
+function closeModal(id){document.getElementById(id).classList.remove('on');}
+
+/* ── Config ── */
+function saveCfg(){toast('Configurações salvas!');}
+function addAdmin(){const e=document.getElementById('adm-email').value;if(!e){toast('Informe o email');return;}const d=document.getElementById('admins-list');const div=document.createElement('div');div.style.cssText='display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px';div.innerHTML=`<span>${e}</span><span class="chip ch-b">Admin</span>`;d.appendChild(div);document.getElementById('adm-email').value='';toast('Admin adicionado');}
+
+/* ── Toast ── */
+let toastT=null;
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('on');if(toastT)clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2800);}
+</script>
+</body>
+</html>
